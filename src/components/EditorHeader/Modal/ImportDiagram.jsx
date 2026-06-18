@@ -2,7 +2,7 @@ import {
   ddbDiagramIsValid,
   jsonDiagramIsValid,
 } from "../../../utils/validateSchema";
-import { Upload, Banner } from "@douyinfe/semi-ui";
+import { Upload, Banner, Checkbox } from "@douyinfe/semi-ui";
 import { DB, IMPORT_FROM, STATUS } from "../../../data/constants";
 import {
   useAreas,
@@ -19,6 +19,8 @@ export default function ImportDiagram({
   error,
   setError,
   importFrom,
+  overwrite,
+  setOverwrite,
 }) {
   const { areas } = useAreas();
   const { notes } = useNotes();
@@ -73,12 +75,18 @@ export default function ImportDiagram({
     }
 
     if (jsonObject.database !== database) {
+      if (database !== DB.GENERIC) {
+        setError({
+          type: STATUS.ERROR,
+          message:
+            "The imported diagram and the open diagram don't use matching databases.",
+        });
+        return;
+      }
       setError({
-        type: STATUS.ERROR,
-        message:
-          "The imported diagram and the open diagram don't use matching databases.",
+        type: STATUS.WARNING,
+        message: `Importing a ${jsonObject.database} diagram into a Generic diagram. Field types will be preserved as-is.`,
       });
-      return;
     }
 
     let ok = true;
@@ -121,15 +129,26 @@ export default function ImportDiagram({
     } else {
       setError({
         type: STATUS.WARNING,
-        message:
-          "The current diagram is not empty. Importing a new diagram will overwrite the current changes.",
+        message: "Tables will be added to the existing diagram.",
       });
     }
   };
 
   const loadDBMLData = (e) => {
     try {
-      setImportData(fromDBML(e.target.result));
+      const data = fromDBML(e.target.result);
+      setImportData(data);
+      if (diagramIsEmpty()) {
+        setError({
+          type: STATUS.OK,
+          message: "Everything looks good. You can now import.",
+        });
+      } else {
+        setError({
+          type: STATUS.WARNING,
+          message: "Tables will be added to the existing diagram.",
+        });
+      }
     } catch (error) {
       const message = `${error.diags[0].name} [Ln ${error.diags[0].location.start.line}, Col ${error.diags[0].location.start.column}]: ${error.diags[0].message}`;
 
@@ -214,11 +233,21 @@ export default function ImportDiagram({
         />
       ) : (
         error.type === STATUS.WARNING && (
-          <Banner
-            type="warning"
-            fullMode={false}
-            description={<div>{error.message}</div>}
-          />
+          <>
+            <Banner
+              type="warning"
+              fullMode={false}
+              description={<div>{error.message}</div>}
+            />
+            <div className="mt-2">
+              <Checkbox
+                checked={overwrite}
+                onChange={(e) => setOverwrite(e.target.checked)}
+              >
+                Replace existing diagram
+              </Checkbox>
+            </div>
+          </>
         )
       )}
     </div>
