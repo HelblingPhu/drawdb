@@ -68,7 +68,10 @@ function Table({ table, grab }) {
               />
               {e.name}
             </div>
-            <div className="text-zinc-400">{e.type}</div>
+            <div className="text-zinc-400">
+              {e.type}
+              {e.isArray ? "[]" : ""}
+            </div>
           </div>
         ))}
       </div>

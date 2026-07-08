@@ -96,6 +96,16 @@ export function resolveType(database, typeName) {
   return dbToTypes[database]["BLOB"] || BLOB_FALLBACK;
 }
 
+export function formatFieldType(field, resolved) {
+  const sized =
+    (resolved.isSized || resolved.hasPrecision) &&
+    field.size &&
+    field.size !== "";
+  return `${field.type}${sized ? `(${field.size})` : ""}${
+    field.isArray ? "[]" : ""
+  }`;
+}
+
 export function mergeCustomTypes(incoming) {
   if (typeof incoming !== "object" || incoming === null) return;
   const existing = getCustomTypes();

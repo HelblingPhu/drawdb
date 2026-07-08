@@ -163,7 +163,7 @@ export function toDBML(diagram) {
               }${fieldSize(
                 field,
                 diagram.database,
-              )}${columnSettings(field, diagram.database)}`,
+              )}${field.isArray ? "[]" : ""}${columnSettings(field, diagram.database)}`,
           )
           .join("\n")}${(() => {
           const indexEntries = table.indices.map(

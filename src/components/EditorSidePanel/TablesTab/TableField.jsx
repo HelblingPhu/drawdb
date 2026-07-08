@@ -76,7 +76,7 @@ export default function TableField({ data, tid, index, inherited }) {
         />
       </div>
 
-      <div className="min-w-24 flex-1/3">
+      <div className="min-w-24 flex-1/3 flex items-center gap-1">
         <Select
           className="w-full"
           optionList={[
@@ -162,6 +162,14 @@ export default function TableField({ data, tid, index, inherited }) {
             }
           }}
         />
+        {data.isArray && (
+          <span
+            title={t("declare_array")}
+            className="font-mono text-xs text-zinc-400 select-none"
+          >
+            []
+          </span>
+        )}
       </div>
 
       <div>

@@ -36,7 +36,7 @@ import {
 } from "../../hooks";
 import TableInfo from "../EditorSidePanel/TablesTab/TableInfo";
 import { useTranslation } from "react-i18next";
-import { resolveType } from "../../utils/customTypes";
+import { resolveType, formatFieldType } from "../../utils/customTypes";
 import { isRtl } from "../../i18n/utils/rtl";
 import i18n from "../../i18n/i18n";
 import {
@@ -404,12 +404,7 @@ export default function Table({
                           resolved.isCustom ? { color: resolved.color } : {}
                         }
                       >
-                        {e.type +
-                          ((resolved.isSized || resolved.hasPrecision) &&
-                          e.size &&
-                          e.size !== ""
-                            ? "(" + e.size + ")"
-                            : "")}
+                        {formatFieldType(e, resolved)}
                       </p>
                     </div>
                     <hr />
@@ -618,12 +613,7 @@ export default function Table({
                     fieldResolved.isCustom ? { color: fieldResolved.color } : {}
                   }
                 >
-                  {fieldData.type +
-                    ((fieldResolved.isSized || fieldResolved.hasPrecision) &&
-                    fieldData.size &&
-                    fieldData.size !== ""
-                      ? `(${fieldData.size})`
-                      : "")}
+                  {formatFieldType(fieldData, fieldResolved)}
                 </span>
               </div>
             ) : null}

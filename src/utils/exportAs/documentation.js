@@ -1,4 +1,4 @@
-import { dbToTypes } from "../../data/datatypes";
+import { resolveType, formatFieldType } from "../customTypes";
 import { jsonToMermaid } from "./mermaid";
 import { databases } from "../../data/databases";
 import { getRelationshipFields } from "../utils";
@@ -31,14 +31,10 @@ export function jsonToDocumentation(obj) {
       let enums = "";
 
       const fieldRows = table.fields.map((field) => {
-        const fieldType =
-          field.type +
-          ((dbToTypes[obj.database][field.type].isSized ||
-            dbToTypes[obj.database][field.type].hasPrecision) &&
-          field.size &&
-          field.size !== ""
-            ? "(" + field.size + ")"
-            : "");
+        const fieldType = formatFieldType(
+          field,
+          resolveType(obj.database, field.type),
+        );
 
         enums +=
           field.type === "ENUM" && field.values && field.values.length > 0

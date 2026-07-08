@@ -1,5 +1,5 @@
 import { Cardinality } from "../../data/constants";
-import { dbToTypes } from "../../data/datatypes";
+import { resolveType, formatFieldType } from "../customTypes";
 import i18n from "../../i18n/i18n";
 
 export function jsonToMermaid(obj) {
@@ -23,14 +23,10 @@ export function jsonToMermaid(obj) {
     .map((table) => {
       const fields = table.fields
         .map((field) => {
-          const fieldType =
-            field.type +
-            ((dbToTypes[obj.database][field.type].isSized ||
-              dbToTypes[obj.database][field.type].hasPrecision) &&
-            field.size &&
-            field.size !== ""
-              ? "(" + field.size + ")"
-              : "");
+          const fieldType = formatFieldType(
+            field,
+            resolveType(obj.database, field.type),
+          );
           return `\t\t${fieldType} ${field.name}`;
         })
         .join("\n");
