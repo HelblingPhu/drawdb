@@ -1,13 +1,17 @@
 import express from "express";
 import cors from "cors";
-import { readdir, readFile, writeFile, unlink, stat } from "fs/promises";
+import { readdir, readFile, writeFile, unlink, stat, mkdir } from "fs/promises";
 import { existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = join(__dirname, "data");
+const DATA_DIR = process.env.DRAWDB_DATA_DIR || join(__dirname, "data");
 const PORT = process.env.PORT || 3001;
+
+if (!existsSync(DATA_DIR)) {
+  await mkdir(DATA_DIR, { recursive: true });
+}
 
 const app = express();
 app.use(cors());
