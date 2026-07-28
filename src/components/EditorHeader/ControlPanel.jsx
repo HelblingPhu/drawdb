@@ -886,6 +886,7 @@ export default function ControlPanel({
       database,
       name: newTitle,
       gistId: "",
+      loadedFromGistId: "",
       lastModified: new Date(),
       tables,
       references: relationships,
@@ -897,22 +898,36 @@ export default function ControlPanel({
       ...(databases[database].hasTypes && { types }),
     };
 
-    try {
-      if (typeof extensions.cloudSave === "function") {
+    if (typeof extensions.cloudSave === "function") {
+      try {
         await extensions.cloudSave(diagramData, { isNew: true });
-      } else {
+      } catch (err) {
+        if (err?.response?.status === 402) {
+          setSaveState(State.NONE);
+          navigate("/checkout?tier=solo_pro");
+          return;
+        }
+        setSaveState(State.ERROR);
+        Toast.error(t("oops_smth_went_wrong"));
+        return;
+      }
+    } else {
+      try {
         await db.diagrams.add(diagramData);
+      } catch (err) {
+        console.error(err);
+        setSaveState(State.ERROR);
+        Toast.error(t("oops_smth_went_wrong"));
+        return;
       }
-      setTitle(newTitle);
-      setSaveState(State.SAVED);
-      if (typeof setLastSaved === "function") {
-        setLastSaved(new Date().toLocaleString());
-      }
-      navigate(`/editor/diagrams/${newId}`);
-    } catch (err) {
-      console.warn("save as failed:", err);
-      setSaveState(State.ERROR);
     }
+
+    setTitle(newTitle);
+    setSaveState(State.SAVED);
+    if (typeof setLastSaved === "function") {
+      setLastSaved(new Date().toLocaleString());
+    }
+    navigate(`/editor/diagrams/${newId}`);
   };
   const fullscreen = useFullscreen();
 
