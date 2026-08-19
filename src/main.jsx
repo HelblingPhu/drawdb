@@ -1,3 +1,4 @@
+import "./utils/cryptoPolyfill.js";
 import ReactDOM from "react-dom/client";
 import { LocaleProvider } from "@douyinfe/semi-ui";
 import { Analytics } from "@vercel/analytics/react";
